@@ -88,6 +88,7 @@ html {
 html.lenis { scroll-behavior: auto; }
 
 body {
+  position: relative;   /* Positionierungskontext für die Ranken-Ebene (.site-vines) */
   font-family: var(--font-body);
   font-size: var(--fs-body);
   font-weight: 400;
@@ -329,15 +330,18 @@ strong { color: var(--ink); font-weight: 600; }
 }
 
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; }
-.brand img { height: 42px; width: auto; }
-.brand__name {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 1rem;
-  color: var(--ink);
+/* Marken-Schriftzug statt Mini-Logo – verschnörkelte Akzentschrift, Gold, lesbar */
+.brand__wordmark {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--primary);
+  transition: color var(--t-fast);
 }
+.brand:hover .brand__wordmark { color: var(--primary-hi); }
 
 /* Desktop-Navigation */
 .nav { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2.25rem); }
@@ -411,22 +415,41 @@ strong { color: var(--ink); font-weight: 600; }
 .nav-toggle[aria-expanded="true"] .nav-toggle__bar::after  { transform: translate(-50%, -50%) rotate(-45deg); }
 
 /* ---------------------------------------------------------------------
-   6b. Site-weiter Tribal-Hintergrund (per JS erzeugt, dekorativ)
-   Fixiert hinter allen Inhalten; asymmetrisch, läuft über die Ränder.
-   Etwas größer als der Viewport (inset negativ), damit Parallax keine
-   Kanten zeigt. Sanfte Maske hält die Mitte lichter (Lesbarkeit/Logo).
+   6b. Site-weiter Ranken-Hintergrund (per JS erzeugt, dekorativ)
+   Curling-Vines-Motiv, über die ganze Dokumenthöhe verteilt, hinter dem
+   Inhalt. .site-vines spannt dank body{position:relative} automatisch die
+   volle Höhe; overflow:hidden kappt die Parallax-Drift (kein Extra-Scroll).
+   Jede .vine wird per CSS-Maske aus der schwarzen SVG zu Gold recolort.
    ------------------------------------------------------------------- */
-.site-tribal {
-  position: fixed;
-  inset: -12%;
+.site-vines {
+  position: absolute;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.18;
-  -webkit-mask-image: radial-gradient(46% 52% at 50% 44%, transparent 0%, transparent 30%, #000 72%);
-          mask-image: radial-gradient(46% 52% at 50% 44%, transparent 0%, transparent 30%, #000 72%);
+  overflow: hidden;
 }
-.site-tribal svg { width: 100%; height: 100%; display: block; }
-.site-tribal .tribal-ribbon { fill: var(--primary); stroke: none; }
+/* Wrapper trägt Position/Größe + optionalen Flip; GSAP animiert nur .vine__shape,
+   damit Basis-Flip (scaleX) und Reveal-/Parallax-Transforms sich nicht überschreiben. */
+.vine { position: absolute; }
+.vine--flip { transform: scaleX(-1); }
+.vine__shape {
+  position: absolute;
+  inset: 0;
+  background-color: var(--primary);
+  /* SVG-Form als Maske → recolort die schwarze Grafik zu Gold.
+     Langform mit beiden Präfixen (Safari braucht -webkit-*).
+     Hinweis: externe Masken laden nur über http(s)/live, nicht über file://. */
+  -webkit-mask-image: url("../images/curling-vines-svgrepo-com.svg");
+          mask-image: url("../images/curling-vines-svgrepo-com.svg");
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  opacity: 0.14;          /* Fallback – JS setzt je Ranke einen eigenen Wert */
+  will-change: transform, opacity;
+}
 
 /* ---------------------------------------------------------------------
    7. Hero
@@ -465,9 +488,29 @@ strong { color: var(--ink); font-weight: 600; }
   gap: var(--space-4);
   padding-block: var(--space-7);
 }
-.hero__lettering {
+.hero__logo {
+  position: relative;
   width: min(78vw, 460px);
-  filter: drop-shadow(0 14px 40px rgba(0, 0, 0, 0.5));
+}
+/* Logo bewusst ohne Schlagschatten – sauber/natürlich */
+.hero__lettering { width: 100%; }
+/* Einmaliger Gold-Schimmer, exakt auf die Logo-Form maskiert (logo.webp hat Alpha).
+   Start unsichtbar; GSAP fährt den Streifen einmal über das Lettering. */
+.hero__shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  /* heller, definierter Streifen (warm-weißer Kern) → deutlich sichtbarer Glanz */
+  background: linear-gradient(105deg,
+    transparent 42%,
+    rgba(255, 248, 228, 0.9) 50%,
+    transparent 58%);
+  background-size: 220% 100%;
+  background-position: 200% 0;
+  -webkit-mask: url("../images/logo.webp") center / contain no-repeat;
+          mask: url("../images/logo.webp") center / contain no-repeat;
+  mix-blend-mode: screen;
 }
 .hero__title {
   /* visuell verborgen, aber für SEO/Screenreader vorhanden, wenn Lettering Bild ist */
@@ -964,7 +1007,7 @@ strong { color: var(--ink); font-weight: 600; }
 }
 
 @media (min-width: 760px) {
-  .hero__lettering { width: min(60vw, 520px); }
+  .hero__logo { width: min(60vw, 520px); }
 }
 
 @media (min-width: 900px) {

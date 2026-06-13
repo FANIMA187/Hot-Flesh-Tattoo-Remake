@@ -43,7 +43,7 @@
   <header class="site-header">
     <div class="site-header__inner">
       <a class="brand" href="index.html" aria-label="Hot Flesh Tattoo – Startseite">
-        <img src="images/logo.webp" alt="Hot Flesh Tattoo" width="480" height="572">
+        <span class="brand__wordmark">Hot Flesh</span>
       </a>
       <button class="nav-toggle" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="primary-nav">
         <span class="nav-toggle__bar"></span>
@@ -68,8 +68,11 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero__inner">
         <p class="eyebrow eyebrow--center" data-hero-item>Willkommen</p>
-        <img class="hero__lettering" data-hero-lettering src="images/logo.webp"
-             alt="Hot Flesh Tattoo" width="480" height="572" fetchpriority="high">
+        <div class="hero__logo" data-hero-lettering>
+          <img class="hero__lettering" src="images/logo.webp"
+               alt="Hot Flesh Tattoo" width="480" height="572" fetchpriority="high">
+          <span class="hero__shimmer" aria-hidden="true"></span>
+        </div>
         <h1 class="hero__title" id="hero-title" data-hero-item>Kunst, die unter die Haut geht</h1>
         <p class="lead hero__lead" data-hero-item>
           Individuelle Tattoos &amp; Piercings aus NRW – über 15 Jahre Erfahrung,
