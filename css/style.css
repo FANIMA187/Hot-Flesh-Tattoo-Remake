@@ -428,26 +428,18 @@ strong { color: var(--ink); font-weight: 600; }
   pointer-events: none;
   overflow: hidden;
 }
-/* Wrapper trägt Position/Größe + optionalen Flip; GSAP animiert nur .vine__shape,
-   damit Basis-Flip (scaleX) und Reveal-/Parallax-Transforms sich nicht überschreiben. */
+/* Wrapper trägt Position/Größe + optionalen Flip; GSAP animiert die SVG-Pfade
+   (stroke-dashoffset) bzw. den Wrapper (Parallax) – getrennt, damit sich
+   Basis-Flip (scaleX) und Transforms nicht überschreiben. */
 .vine { position: absolute; }
 .vine--flip { transform: scaleX(-1); }
-.vine__shape {
-  position: absolute;
-  inset: 0;
-  background-color: var(--primary);
-  /* SVG-Form als Maske → recolort die schwarze Grafik zu Gold.
-     Langform mit beiden Präfixen (Safari braucht -webkit-*).
-     Hinweis: externe Masken laden nur über http(s)/live, nicht über file://. */
-  -webkit-mask-image: url("../images/curling-vines-svgrepo-com.svg");
-          mask-image: url("../images/curling-vines-svgrepo-com.svg");
-  -webkit-mask-size: contain;
-          mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-          mask-position: center;
-  opacity: 0.14;          /* Fallback – JS setzt je Ranke einen eigenen Wert */
+/* Inline-SVG: Linien (kein fill). currentColor → Gold-Recolor über color.
+   Hinweis: Die Pfade nutzen stroke="currentColor"; GSAP setzt dash/offset. */
+.vine__svg {
+  width: 100%;
+  height: 100%;
+  color: var(--primary);          /* färbt stroke=currentColor gold */
+  overflow: visible;              /* Rotation/Locken nicht hart abschneiden */
   will-change: transform, opacity;
 }
 
